@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>롤퀘스트 체험판 도우미</title>
+<style>
+:root{--bg:#0c111c;--panel:#141b2b;--card:#182134;--line:#26324a;--text:#eef2fa;--muted:#94a1bb;--gold:#e8bd5f;--blue:#4aa3ff;--green:#37d39a;--red:#ff6b6b;--tft:#b892ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:rgba(12,17,28,.96);border-bottom:1px solid var(--line);padding:10px 16px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;max-width:1000px;margin:0 auto}
+.logo{font-weight:bold;font-size:17px}.logo span{color:var(--gold)}.logo small{color:var(--muted);font-weight:normal;font-size:12px;margin-left:4px}
+main{max-width:1000px;margin:0 auto;padding:14px 16px}
+button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}
+button.primary{background:var(--gold);color:#1b1404;border-color:var(--gold);font-weight:bold}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}.small{font-size:12px}
+.msg{padding:10px 12px;border-radius:9px;margin:0 0 12px;display:none}
+.msg.err{display:block;background:#3a1d24;border:1px solid #6b2a36}.msg.ok{display:block;background:#143026;border:1px solid #23573f}
+.accs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.acc{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;min-width:150px}
+.acc.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.acc b{font-size:14px}.acc .t{color:var(--muted);font-size:12px}
+.acc .n{font-size:12px;color:var(--muted);margin-top:2px}.acc .n .hot{color:var(--red);font-weight:bold}
+.hero{background:linear-gradient(135deg,#1b2540,#141b2b);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.hero .big{font-size:22px;font-weight:bold}.hero .big em{font-style:normal;color:var(--gold)}
+.hero .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.passes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.pass{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:11px;padding:12px}
+.pass h3{margin:0 0 6px;font-size:14px}.pass .line{font-size:14px;margin-top:6px}.pass .line b{color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center;cursor:pointer}
+.kpi strong{display:block;font-size:22px}.kpi.hot strong{color:var(--red)}.kpi.gold strong{color:var(--gold)}
+.kpi span{font-size:12px;color:var(--muted)}
+.est{font-size:12px;color:var(--muted);margin-top:10px}
+.est input{width:64px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chips button{border-radius:999px;padding:6px 12px;font-size:13px}
+.chips button.on{border-color:var(--blue);color:var(--blue);background:#13233d}
+h2{font-size:14px;margin:16px 0 8px;color:var(--muted);display:flex;gap:6px;align-items:center}
+h2 .c{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.m.done{opacity:.55}.m.today{border-left:3px solid var(--red)}
+.m .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.m .title{font-weight:bold}
+.badge{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.lol{color:var(--blue);border-color:#2b4f7a}.badge.tft{color:var(--tft);border-color:#4d3a7a}
+.dl{font-size:12px;white-space:nowrap;padding:2px 8px;border-radius:999px;background:#0b0f19;color:var(--muted)}.dl.hot{background:#3a1d24;color:#ffb3b3;font-weight:bold}
+.kv{font-size:13px;margin-top:6px;color:var(--muted)}.kv b{color:var(--text);font-weight:normal}
+.bar{height:8px;background:#0b0f19;border-radius:4px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--green)}
+.rw{font-size:13px;color:var(--gold);margin-top:6px}
+.empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+#phoneBox{display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+#phoneBox .qr{background:#fff;display:inline-block;padding:6px;border-radius:6px}
+#phoneBox code{word-break:break-all;color:var(--gold)}
+footer{color:var(--muted);font-size:11px;line-height:1.6;padding:20px 16px 30px;max-width:1000px;margin:0 auto}
+body.phone .pc-only{display:none!important}
+@media (max-width:560px){.hero .big{font-size:19px}.kpi strong{font-size:19px}.acc{min-width:130px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><span>롤퀘스트</span> 체험판 도우미<small id="ver"></small></div>
+    <div class="row pc-only">
+      <button class="primary" id="btnRead">지금 읽기</button>
+      <label class="row small muted"><input type="checkbox" id="auto"> 5분마다 자동</label>
+      <button id="btnPhone">휴대폰으로 보기</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="msg" class="msg"></div>
+  <div id="phoneBox" class="pc-only">
+    <div class="row" style="align-items:flex-start;gap:16px">
+      <div class="qr" id="qr"></div>
+      <div style="flex:1;min-width:220px">
+        <b>휴대폰 카메라로 QR을 찍어 주세요</b>
+        <p class="small muted" style="margin:6px 0">휴대폰과 이 PC가 <b>같은 와이파이</b>에 있어야 열려요. 휴대폰에서는 보기만 돼요. 끄면 주소가 바로 막히고, 다시 켜면 새 주소가 만들어져요.</p>
+        <code id="phoneUrl"></code>
+        <div class="row" style="margin-top:8px"><button id="btnPhoneOff">휴대폰 보기 끄기</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="accs" id="accounts"></div>
+  <div id="detail"></div>
+</main>
+<footer>
+  롤퀘스트 체험판은 내 PC의 롤/롤체 클라이언트에서 <b>내 계정의 미션·패스 진행만 읽기 전용</b>으로 가져와요. 클라이언트를 조작하지 않고, 비밀번호나 접속 토큰을 저장하지 않으며, 읽은 내용은 이 PC에만 저장돼요. "약 N판"은 판당 평균 경험치를 가정해 계산한 추정이에요.<br>
+  롤퀘스트는 Riot Games의 보증을 받지 않았으며, Riot Games 또는 리그 오브 레전드 제작·관리에 공식적으로 관여한 사람의 견해를 반영하지 않습니다. League of Legends와 Teamfight Tactics는 Riot Games, Inc.의 상표 또는 등록 상표입니다.
+</footer>
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+const K = new URLSearchParams(location.search).get("k") || "";
+const Q = K ? ("?k=" + encodeURIComponent(K)) : "";
+const DAY = 86400000;
+let accounts = [], selected = null, filter = "open";
+const S = (()=>{ try{ return JSON.parse(localStorage.getItem("rq_settings")||"{}"); }catch(e){ return {}; } })();
+if(!S.perLoL) S.perLoL = 130;   // 롤퀘스트 BXP 계산기와 같은 기본값 (추정용, 바꿀 수 있음)
+function saveS(){ try{ localStorage.setItem("rq_settings", JSON.stringify(S)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function n(v){return (v==null||isNaN(v))?"-":Number(v).toLocaleString("ko-KR");}
+function msg(text, kind){const m=$("msg");m.className="msg "+(kind||"");m.textContent=text||"";}
+function left(end){
+  if(!end) return {t:"마감 없음",hot:false,ms:Infinity};
+  const d = end - Date.now();
+  if(d<=0) return {t:"마감됨",hot:true,ms:d};
+  const h=Math.floor(d/3600000), day=Math.floor(h/24);
+  const t = day>=1 ? `${day}일 ${h%24}시간 남음` : (h>=1 ? `${h}시간 ${Math.floor(d%3600000/60000)}분 남음` : `${Math.max(1,Math.floor(d/60000))}분 남음`);
+  return {t, hot:d<DAY, ms:d};
+}
+function ago(ms){const m=Math.floor((Date.now()-ms)/60000); if(m<1)return"방금"; if(m<60)return m+"분 전"; const h=Math.floor(m/60); return h<24? h+"시간 전" : Math.floor(h/24)+"일 전";}
+function fmtDate(ms){if(!ms)return"";const d=new Date(ms);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
+// 몇 판 추정: 필요한 경험치에서 남은 미션 보상을 먼저 빼고, 판당 평균으로 나눔 (올림)
+function games(need, missionXp, per){
+  if(need==null || !per || per<=0) return null;
+  return {withM: Math.ceil(Math.max(0, need - (missionXp||0)) / per), playOnly: Math.ceil(need / per)};
+}
+
+async function api(path, opts){
+  const r = await fetch(path + (path.includes("?")? (K?"&k="+encodeURIComponent(K):"") : Q), opts);
+  if(!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+async function post(path){return api(path,{method:"POST",headers:{"X-RollQuest":"1"}});}
+
+async function load(){
+  try{
+    const d = await api("/api/accounts");
+    accounts = d.accounts || [];
+    document.body.classList.toggle("phone", d.viewer === "phone");
+    $("ver").textContent = " v" + (d.version||"");
+    if(!selected || !accounts.find(a=>a.key===selected)) selected = accounts[0] && accounts[0].key;
+    render();
+  }catch(e){ msg("화면 데이터를 불러오지 못했어요: " + e.message, "err"); }
+}
+
+function render(){
+  const g = $("accounts");
+  if(!accounts.length){
+    g.innerHTML = "";
+    $("detail").innerHTML = `<div class="empty">아직 읽은 계정이 없어요.<br>롤/롤체 클라이언트에 로그인한 뒤 위의 <b>지금 읽기</b>를 눌러 주세요.<br>다른 계정으로 로그인해서 또 읽으면 계정이 하나씩 추가돼요.</div>`;
+    return;
+  }
+  g.innerHTML = accounts.map(a=>{
+    const open = a.missions.filter(m=>!m.done);
+    const today = open.filter(m=>m.end && m.end-Date.now()<DAY).length;
+    return `<div class="acc ${a.key===selected?"sel":""}" data-key="${esc(a.key)}">
+      <b>${esc(a.account.gameName)}</b> <span class="t">#${esc(a.account.tagLine)}${a.account.level?` · Lv.${esc(a.account.level)}`:""}</span>
+      <div class="n">남은 미션 ${open.length}개${today?` · <span class="hot">오늘 마감 ${today}</span>`:""}</div>
+      <div class="n">${ago(a.fetched_at)} 읽음</div></div>`;
+  }).join("");
+  g.querySelectorAll(".acc").forEach(el=>el.onclick=()=>{selected=el.dataset.key;render();});
+  renderDetail(accounts.find(a=>a.key===selected));
+}
+
+// 판당 경험치: 이 계정의 최근 기록 평균이 있으면 그 값, 없으면 기본값(롤 130 / 롤체는 직접 입력)
+function perFor(a, g){
+  const pg = (a.per_game||{})[g] || {};
+  const unit = g==="LoL" ? "XP" : "점";
+  if(pg.basis==="recent" && pg.value>0) return {v:pg.value, label:`이 계정 최근 ${pg.games}판 평균 ${n(pg.value)}${unit}`, mine:true};
+  const v = g==="LoL" ? S.perLoL : S.perTFT;
+  const need = Math.max(0, 3 - (pg.games||0));
+  if(!v) return {v:null, label:`판당 점수 미입력 · ${need}판 더 기록되면 자동 계산`, mine:false};
+  return {v, label:`기본값 ${n(v)}${unit} · ${need}판 더 기록되면 이 계정 평균으로 바뀌어요`, mine:false};
+}
+
+function passCards(a){
+  const mx = a.mission_xp_open || {LoL:0,TFT:0};
+  const PL = perFor(a,"LoL"), PT = perFor(a,"TFT");
+  const out = [];
+  let headline = null;
+  (a.lol_events||[]).forEach(e=>{
+    const gl = games(e.xp_to_level, 0, PL.v);
+    const gr = games(e.xp_to_reward, mx.LoL, PL.v);
+    const L = left(e.end);
+    if(!headline && gr) headline = {txt:`다음 보상까지 <em>약 ${gr.withM}판</em>`, sub:`${esc(e.name)} · ${e.next_reward?esc(e.next_reward.name):""}`};
+    if(!headline && gl) headline = {txt:`다음 레벨까지 <em>약 ${gl.playOnly}판</em>`, sub:esc(e.name)};
+    out.push(`<div class="pass"><h3><span class="badge lol">롤 패스</span> ${esc(e.name)} <span class="dl ${L.hot?"hot":""}">${L.t}</span></h3>
+      <div class="kv">지금 <b>${n(e.level)}레벨</b> · 이번 레벨 ${n(e.level_xp_have)} / ${n(e.level_xp_total)} XP</div>
+      ${e.level_xp_total?`<div class="bar"><i style="width:${Math.min(100,Math.round(100*(e.level_xp_have||0)/e.level_xp_total))}%"></i></div>`:""}
+      <div class="line">다음 레벨까지 <b>${n(e.xp_to_level)} XP</b>${gl?` · 약 ${gl.playOnly}판`:""}</div>
+      ${e.next_reward?`<div class="line">다음 보상 <b>${esc(e.next_reward.name)}</b>${e.next_reward.level?` (${e.next_reward.level}레벨)`:""}${e.xp_to_reward!=null?` · ${n(e.xp_to_reward)} XP 남음`:""}${gr?` · <b>약 ${gr.withM}판</b>`:""}</div>`:`<div class="line muted">다음 보상 정보를 읽지 못했어요</div>`}
+      ${gr && mx.LoL?`<div class="small muted">남은 미션 보상 ${n(mx.LoL)} XP를 먼저 받는다고 계산했어요. 플레이만 하면 약 ${gr.playOnly}판.</div>`:""}
+      <div class="small ${PL.mine?"":"muted"}" style="${PL.mine?"color:var(--green)":""}">계산 기준: ${PL.label}</div>
+      ${!e.purchased?`<div class="small muted">무료 보상 기준이에요 (패스 미구매).</div>`:""}
+      ${e.unclaimed?`<div class="rw">받지 않은 보상 ${e.unclaimed}개가 있어요. 클라이언트에서 받아 주세요.</div>`:""}
+    </div>`);
+  });
+  (a.tft_passes||[]).forEach(p=>{
+    const gp = games(p.points_to_next, mx.TFT, PT.v);
+    const L = left(p.end);
+    if(!headline && gp) headline = {txt:`롤체 다음 보상까지 <em>약 ${gp.withM}판</em>`, sub:esc(p.title)};
+    out.push(`<div class="pass"><h3><span class="badge tft">롤체 패스</span> ${esc(p.title)} <span class="dl ${L.hot?"hot":""}">${L.t}</span></h3>
+      <div class="kv">지금 <b>${n(p.level)}단계</b> · 누적 ${n(p.points)}점</div>
+      ${p.next_need?`<div class="bar"><i style="width:${Math.min(100,Math.round(100*(p.next_have||0)/p.next_need))}%"></i></div>`:""}
+      ${p.points_to_next!=null?`<div class="line">다음 단계${p.next_reward?` 보상 <b>${esc(p.next_reward)}</b>`:""}까지 <b>${n(p.points_to_next)}점</b>${gp?` · <b>약 ${gp.withM}판</b>`:""}</div>`:""}
+      <div class="small ${PT.mine?"":"muted"}" style="${PT.mine?"color:var(--green)":""}">계산 기준: ${PT.label}</div>
+      ${!PT.v?`<div class="small muted">아래에 롤체 판당 평균 점수를 넣으면 지금 바로 계산해 드려요.</div>`:""}
+    </div>`);
+  });
+  return {html: out.join(""), headline};
+}
+
+function group(m){
+  if(m.done) return "done";
+  const d = m.end ? m.end - Date.now() : Infinity;
+  if(d < DAY) return "today";
+  if(d < 7*DAY) return "week";
+  return "later";
+}
+const GROUPS = [["today","오늘 끝나요"],["week","이번 주에 끝나요"],["later","그 뒤에 끝나요"],["done","완료"]];
+
+function missionCard(m){
+  const L = left(m.end); const today = group(m)==="today";
+  const objs = m.objectives.map(o=>{
+    const has = o.total!=null && o.total>0;
+    const pct = has ? Math.min(100, Math.round(100*(o.current||0)/o.total)) : (m.done?100:0);
+    return `<div class="kv">할 일: <b>${esc(o.text||m.title)}</b>${has?` · <b>${n(o.current||0)} / ${n(o.total)}</b> (${pct}%)`:""}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  }).join("") || `<div class="kv">할 일: <b>${esc(m.title)}</b></div>`;
+  return `<div class="m ${m.done?"done":""} ${today?"today":""}">
+    <div class="top"><div><span class="badge ${m.game==="TFT"?"tft":"lol"}">${m.game==="TFT"?"롤체":"롤"}</span> <span class="title">${esc(m.title)}</span></div>
+    <span class="dl ${(!m.done&&L.hot)?"hot":""}" title="마감 ${esc(fmtDate(m.end))}">${m.done?"완료":L.t}</span></div>
+    ${objs}
+    ${m.rewards.length?`<div class="rw">보상: ${m.rewards.map(esc).join(", ")}</div>`:""}
+    ${m.detail && m.detail!==m.title && !m.objectives.some(o=>o.text===m.detail)?`<div class="small muted" style="margin-top:4px">${esc(m.detail)}</div>`:""}
+  </div>`;
+}
+
+function renderDetail(a){
+  if(!a){$("detail").innerHTML="";return;}
+  const open = a.missions.filter(m=>!m.done);
+  const today = open.filter(m=>group(m)==="today").length;
+  const unclaimed = (a.lol_events||[]).reduce((s,e)=>s+(e.unclaimed||0),0);
+  const pc = passCards(a);
+  const head = pc.headline || (today ? {txt:`오늘 끝나는 미션 <em>${today}개</em>`, sub:"마감 전에 챙겨 주세요"} : {txt:`남은 미션 <em>${open.length}개</em>`, sub:"패스 정보는 클라이언트에서 읽히면 여기 보여요"});
+  let list = a.missions.slice();
+  if(filter==="open") list = list.filter(m=>!m.done);
+  if(filter==="today") list = list.filter(m=>group(m)==="today");
+  if(filter==="lol") list = list.filter(m=>m.game==="LoL" && !m.done);
+  if(filter==="tft") list = list.filter(m=>m.game==="TFT" && !m.done);
+  if(filter==="done") list = list.filter(m=>m.done);
+  const sections = GROUPS.map(([k,label])=>{
+    const ms = list.filter(m=>group(m)===k);
+    return ms.length ? `<h2>${label} <span class="c">${ms.length}</span></h2>${ms.map(missionCard).join("")}` : "";
+  }).join("");
+  const chip = (k,label)=>`<button data-f="${k}" class="${filter===k?"on":""}">${label}</button>`;
+  $("detail").innerHTML = `
+    <div class="hero">
+      <div class="big">${head.txt}</div>
+      <div class="sub">${head.sub} · ${esc(a.account.gameName)}#${esc(a.account.tagLine)} · ${fmtDate(a.fetched_at)} 기준</div>
+      <div class="kpis">
+        <div class="kpi ${today?"hot":""}" data-f="today"><strong>${today}</strong><span>오늘 끝나는 미션</span></div>
+        <div class="kpi" data-f="open"><strong>${open.length}</strong><span>남은 미션</span></div>
+        <div class="kpi ${unclaimed?"gold":""}"><strong>${unclaimed}</strong><span>안 받은 패스 보상</span></div>
+      </div>
+      ${pc.html?`<div class="passes">${pc.html}</div>`:""}
+      <div class="est">"약 N판"은 추정이에요. 이 계정으로 3판 이상 하고 다시 읽으면, 판 사이에 늘어난 패스 경험치(완료한 미션 보상은 뺌)로 <b>이 계정의 판당 평균</b>을 자동 계산해요. 그 전까지 쓸 기본값: 롤 <input id="perLoL" type="number" min="1" value="${esc(S.perLoL)}"> XP · 롤체 <input id="perTFT" type="number" min="1" placeholder="직접" value="${esc(S.perTFT||"")}"> 점</div>
+    </div>
+    <div class="chips">${chip("open","남은 미션")}${chip("today","오늘 끝나는")}${chip("lol","롤")}${chip("tft","롤체")}${chip("done","완료")}
+      <span style="flex:1"></span>
+      <button class="pc-only" id="btnExport">내보내기</button><button class="pc-only" id="btnDel">이 계정 기록 지우기</button></div>
+    ${sections || `<div class="empty">${filter==="today"?"오늘 끝나는 미션이 없어요.":filter==="done"?"완료한 미션이 없어요.":"남은 미션이 없어요. 다 끝냈어요!"}</div>`}`;
+  $("detail").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
+  const pl=$("perLoL"), pt=$("perTFT");
+  if(pl) pl.onchange=()=>{const v=parseInt(pl.value,10); if(v>0){S.perLoL=v;saveS();render();}};
+  if(pt) pt.onchange=()=>{const v=parseInt(pt.value,10); S.perTFT = v>0?v:undefined; saveS(); render();};
+  const ex=$("btnExport"); if(ex) ex.onclick=()=>{
+    const blob=new Blob([JSON.stringify(a,null,1)],{type:"application/json"});
+    const u=URL.createObjectURL(blob); const l=document.createElement("a");
+    l.href=u; l.download=`rollquest-${a.key}.json`; l.click(); setTimeout(()=>URL.revokeObjectURL(u),1000);
+  };
+  const del=$("btnDel"); if(del) del.onclick=async()=>{
+    if(!confirm(`${a.account.gameName}#${a.account.tagLine} 기록을 이 PC에서 지울까요?`)) return;
+    await post("/api/delete?key="+encodeURIComponent(a.key)); selected=null; load();
+  };
+}
+
+async function readNow(){
+  const b=$("btnRead"); b.disabled=true; b.textContent="읽는 중…";
+  try{
+    const r = await post("/api/refresh");
+    if(r.ok){ msg(`${r.account.gameName}#${r.account.tagLine} 계정을 읽었어요. 지금 기간 미션 ${r.counts.current}개, 남은 미션 ${r.counts.open}개.`,"ok");
+      await load();
+      const k = accounts.find(a=>a.account.gameName===r.account.gameName && a.account.tagLine===r.account.tagLine); if(k){selected=k.key;render();}
+    } else msg(r.error,"err");
+  }catch(e){ msg("읽기 실패: "+e.message,"err"); }
+  b.disabled=false; b.textContent="지금 읽기";
+}
+
+function showPhone(url){
+  $("phoneBox").style.display = url ? "block" : "none";
+  $("btnPhone").style.display = url ? "none" : "";
+  if(!url) return;
+  $("phoneUrl").textContent = url;
+  try{ const q = qrcode(0,"M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag(5,2); }
+  catch(e){ $("qr").textContent = "QR 생성 실패"; }
+}
+
+if(!K){
+  $("btnRead").onclick = readNow;
+  $("btnPhone").onclick = async()=>{ const r=await post("/api/phone?on=1"); if(r.error) msg(r.error,"err"); showPhone(r.phone_url); };
+  $("btnPhoneOff").onclick = async()=>{ await post("/api/phone?on=0"); showPhone(""); };
+  let autoT=null;
+  $("auto").onchange = e=>{ clearInterval(autoT); if(e.target.checked){ readNow(); autoT=setInterval(readNow, 5*60000);} };
+  api("/api/status").then(s=>showPhone(s.phone_enabled?s.phone_url:"")).catch(()=>{});
+}
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+# 롤퀘스트 체험판 도우미 — 윈도우·맥 실행 파일 무료 빌드 (공개 저장소의 GitHub Actions 무료 러너)
+name: helper-build
+on:
+  push:
+    paths: ["helper/**", ".github/workflows/helper-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: RollQuestHelper-windows
+            sep: ";"
+          - os: macos-latest
+            name: RollQuestHelper-mac-applesilicon
+            sep: ":"
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 소스로 시험
+        working-directory: helper
+        run: |
+          python tests/test_units.py
+          python tests/test_e2e.py
+      - name: PyInstaller 설치
+        run: python -m pip install pyinstaller==6.11.1
+      - name: 실행 파일 만들기
+        working-directory: helper
+        shell: bash
+        run: python -m PyInstaller --noconfirm --clean --onefile --console --name RollQuestHelper --add-data "web${{ matrix.sep }}web" rollquest_helper.py
+      - name: 만든 실행 파일로 다시 시험
+        working-directory: helper
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then EXE="$PWD/dist/RollQuestHelper.exe"; else EXE="$PWD/dist/RollQuestHelper"; fi
+          "$EXE" --version
+          ROLLQUEST_APP_CMD="$EXE" python tests/test_e2e.py
+      - name: 묶기
+        working-directory: helper
+        shell: bash
+        run: |
+          mkdir -p pkg
+          cp README_KO.md pkg/사용법.md
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp dist/RollQuestHelper.exe pkg/롤퀘스트도우미.exe
+          else
+            cp dist/RollQuestHelper pkg/롤퀘스트도우미
+            chmod +x pkg/롤퀘스트도우미
+          fi
+          mkdir -p out
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            # 맥은 실행 권한이 지워지지 않게 ditto 로 직접 압축
+            ditto -c -k --sequesterRsrc --keepParent pkg "out/${{ matrix.name }}.zip"
+          else
+            cp -R pkg/. out/
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: helper/out/
+          retention-days: 30

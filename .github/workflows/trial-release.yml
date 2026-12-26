@@ -1,0 +1,35 @@
+# 체험판 실행 파일을 GitHub 릴리스에 올려, 소개 페이지 버튼이 가리킬 고정 주소를 만듭니다.
+# 라이엇 개인용 앱 승인(App ID 930146) 뒤 소수 체험판용으로 릴리스 v0.3.0-trial 자산 2개를 공개 저장소에 올렸습니다.
+# 아래 RUN_ID 는 비공개 빌드 때의 helper-build 실행 번호(기록용)입니다.
+name: trial-release
+on:
+  push:
+    branches: [claude/project-thread-8kpwbb]
+    paths: [".github/workflows/trial-release.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+env:
+  RUN_ID: "51787594074"
+  TAG: v0.3.0-trial
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: helper-build 결과 받기
+        run: gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -D dl && find dl -maxdepth 3 | sort
+      - name: 버튼용 파일 이름으로 묶기
+        run: |
+          mkdir -p out
+          (cd dl/RollQuestHelper-windows && zip -r -X ../../out/RollQuest-Helper-Windows-v0.3.zip .)
+          cp dl/RollQuestHelper-mac-applesilicon/RollQuestHelper-mac-applesilicon.zip out/RollQuest-Helper-Mac-AppleSilicon-v0.3.zip
+          ls -la out && sha256sum out/*
+      - name: 릴리스 만들기(사전 배포판)
+        run: |
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "${GITHUB_SHA}" --prerelease \
+            --title "롤퀘스트 체험판 도우미 v0.3 (소수 체험판)" \
+            --notes "helper-build 실행 ${RUN_ID} 의 윈도우·맥(애플 실리콘) 실행 파일. 초대받은 소수(10명 미만) 체험판용, 비상업·무수익." \
+            out/*
