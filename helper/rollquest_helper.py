@@ -58,7 +58,7 @@ MATCH_ENDPOINTS = {
     "LoL": "/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=19",
     "TFT": "/lol-match-history/v1/products/tft/{puuid}/matches?begin=0&count=20",
 }
-DEFAULT_PER_GAME = {"LoL": 130, "TFT": None}  # 내 기록이 모이기 전 기본값 (롤체는 사용자가 입력)
+DEFAULT_PER_GAME = {"LoL": 45.5, "TFT": None}  # 내 기록이 모이기 전 기본값: 분당 1.3점 × 35분 (롤퀘스트 BXP 계산기와 같은 값 · 롤체는 사용자가 입력)
 MIN_GAMES_FOR_AVG = 3
 
 
@@ -843,7 +843,7 @@ def _write_demo():
     raw["tft_objectives"], raw["tft_passes"], raw["events"] = [], [], []
     snap = normalize_snapshot(raw, now)
     snap["fetched_at"] = now - 5 * h
-    snap["per_game"] = {"LoL": {"value": 130, "games": 1, "basis": "default"}, "TFT": {"value": None, "games": 0, "basis": "default"}}
+    snap["per_game"] = {"LoL": {"value": 45.5, "games": 1, "basis": "default"}, "TFT": {"value": None, "games": 0, "basis": "default"}}
     save_snapshot(snap)
 
 

@@ -101,7 +101,7 @@ const Q = K ? ("?k=" + encodeURIComponent(K)) : "";
 const DAY = 86400000;
 let accounts = [], selected = null, filter = "open";
 const S = (()=>{ try{ return JSON.parse(localStorage.getItem("rq_settings")||"{}"); }catch(e){ return {}; } })();
-if(!S.perLoL) S.perLoL = 130;   // 롤퀘스트 BXP 계산기와 같은 기본값 (추정용, 바꿀 수 있음)
+if(!S.perLoL) S.perLoL = 45.5;  // 롤퀘스트 BXP 계산기와 같은 기본값: 분당 1.3점 × 35분 (승리·파티 보너스, 미션 보상 제외 · 추정용, 바꿀 수 있음)
 function saveS(){ try{ localStorage.setItem("rq_settings", JSON.stringify(S)); }catch(e){} }
 
 const $ = id => document.getElementById(id);
@@ -161,7 +161,7 @@ function render(){
   renderDetail(accounts.find(a=>a.key===selected));
 }
 
-// 판당 경험치: 이 계정의 최근 기록 평균이 있으면 그 값, 없으면 기본값(롤 130 / 롤체는 직접 입력)
+// 판당 경험치: 이 계정의 최근 기록 평균이 있으면 그 값, 없으면 기본값(롤 45.5 / 롤체는 직접 입력)
 function perFor(a, g){
   const pg = (a.per_game||{})[g] || {};
   const unit = g==="LoL" ? "XP" : "점";
@@ -262,7 +262,7 @@ function renderDetail(a){
         <div class="kpi ${unclaimed?"gold":""}"><strong>${unclaimed}</strong><span>안 받은 패스 보상</span></div>
       </div>
       ${pc.html?`<div class="passes">${pc.html}</div>`:""}
-      <div class="est">"약 N판"은 추정이에요. 이 계정으로 3판 이상 하고 다시 읽으면, 판 사이에 늘어난 패스 경험치(완료한 미션 보상은 뺌)로 <b>이 계정의 판당 평균</b>을 자동 계산해요. 그 전까지 쓸 기본값: 롤 <input id="perLoL" type="number" min="1" value="${esc(S.perLoL)}"> XP · 롤체 <input id="perTFT" type="number" min="1" placeholder="직접" value="${esc(S.perTFT||"")}"> 점</div>
+      <div class="est">"약 N판"은 추정이에요. 이 계정으로 3판 이상 하고 다시 읽으면, 판 사이에 늘어난 패스 경험치(완료한 미션 보상은 뺌)로 <b>이 계정의 판당 평균</b>을 자동 계산해요. 그 전까지 쓸 기본값: 롤 <input id="perLoL" type="number" min="1" step="0.5" value="${esc(S.perLoL)}"> XP · 롤체 <input id="perTFT" type="number" min="1" placeholder="직접" value="${esc(S.perTFT||"")}"> 점</div>
     </div>
     <div class="chips">${chip("open","남은 미션")}${chip("today","오늘 끝나는")}${chip("lol","롤")}${chip("tft","롤체")}${chip("done","완료")}
       <span style="flex:1"></span>
@@ -270,7 +270,7 @@ function renderDetail(a){
     ${sections || `<div class="empty">${filter==="today"?"오늘 끝나는 미션이 없어요.":filter==="done"?"완료한 미션이 없어요.":"남은 미션이 없어요. 다 끝냈어요!"}</div>`}`;
   $("detail").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
   const pl=$("perLoL"), pt=$("perTFT");
-  if(pl) pl.onchange=()=>{const v=parseInt(pl.value,10); if(v>0){S.perLoL=v;saveS();render();}};
+  if(pl) pl.onchange=()=>{const v=parseFloat(pl.value); if(v>0){S.perLoL=v;saveS();render();}};
   if(pt) pt.onchange=()=>{const v=parseInt(pt.value,10); S.perTFT = v>0?v:undefined; saveS(); render();};
   const ex=$("btnExport"); if(ex) ex.onclick=()=>{
     const blob=new Blob([JSON.stringify(a,null,1)],{type:"application/json"});

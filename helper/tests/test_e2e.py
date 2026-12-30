@@ -39,7 +39,7 @@ raw_text = open(os.path.join(data, "accounts", files[0]), encoding="utf-8").read
 check("토큰 저장 안 함", "mocktoken123" not in raw_text)
 check("puuid·accountId 저장 안 함", "SECRET-PUUID" not in raw_text and "accountId" not in raw_text)
 check("설명의 HTML 태그 제거", all("<" not in m["detail"] for m in snap["missions"]))
-check("첫 읽기: 기록 없음 → 기본값 130", snap["per_game"]["LoL"] == {"value": 130, "games": 0, "basis": "default"}, snap["per_game"])
+check("첫 읽기: 기록 없음 → 기본값 45.5", snap["per_game"]["LoL"] == {"value": 45.5, "games": 0, "basis": "default"}, snap["per_game"])
 check("첫 읽기: 롤체 기본값 없음(입력 요청)", snap["per_game"]["TFT"]["basis"] == "default" and snap["per_game"]["TFT"]["value"] is None, snap["per_game"])
 def write_state(st): json.dump(st, open(os.path.join(work, "state.json"), "w"))
 def reread():

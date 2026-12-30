@@ -2,6 +2,7 @@
 
 형식: `YYYY-MM-DD | 버전 | 한 일 | 남은 일·다음 할 일`
 
+- 2026-12-31 | 0.3.0 | Pickle: 판당 경험치 기본값 130 → 45.5로 정렬(라이엇 공지 분당 1.3점 × 35분, 롤퀘스트 BXP 계산기와 동일 기준) — rollquest_helper.py·web/index.html·README_KO·e2e 시험 갱신, 단위·e2e 시험 통과. 릴리스 v0.3.0-trial 바이너리는 변경 없음 | (다음 릴리스 때 바이너리 재빌드 시 반영)
 - 2026-12-30 | 0.3.0 | Pickle: SECURITY.md·PRIVACY.md·TERMS.md 추가, README 보강(안전 약속·빌드/검증·Riot 면책·Overwolf 로드맵), docs/OVERWOLF_ROADMAP.md 추가 | 라이엇 Production API 신청(웹사이트·약관 페이지·도메인 검증 필요) → Overwolf 개발자 계정(US$20)·OPK 제출
 - 2026-12-26 | 0.3.0 | Pickle: 체험자 다운로드용 공개 저장소로 공개(개인 이메일 없는 새 히스토리, 같은 릴리스 v0.3.0-trial 자산 2개 재게시, 비로그인 다운로드 HTTP 200 확인) · 라이엇 개인용 앱 RollQuest 승인(App ID 930146) | 체험자 배포(초대 소수, 10명 미만)·소개 페이지 받기 버튼 점검
 - 2026-12-26 | 0.3.0 | Pickle: 라이엇 개인용 앱 RollQuest 등록·승인(App ID 930146, 0원) · 인수인계 문서 '피클 결과 기록' 최종 갱신 · helper-build main에서 재확인(윈도우·맥 성공) | 체험자 배포(비공개, 10명 미만)·소개 페이지 받기 버튼 점검
